@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경제사상의 두 강줄기 — 고전학파 vs 케인즈주의, 그리고 기술주의</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#020611;color:#e2e8f0;font-family:'Courier New',Consolas,monospace;min-height:100vh;display:flex;flex-direction:column}
+#header{position:sticky;top:0;z-index:200;background:#020611ee;backdrop-filter:blur(5px);padding:11px 16px 8px;border-bottom:1px solid #16233b}
+#title{text-align:center;font-size:14px;font-weight:700;letter-spacing:.08em;color:#f8fafc;margin-bottom:3px}
+#subtitle{text-align:center;font-size:9px;color:#5b6b82;letter-spacing:.05em;margin-bottom:8px;line-height:1.5}
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 13px}
+.leg{display:flex;align-items:center;gap:4px;font-size:8.5px}
+.leg-d{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-l{width:14px;height:0;border-top:2px solid;flex-shrink:0}
+#wrap{flex:1;overflow:auto;padding-bottom:250px}
+#chart{position:relative}
+#svg{position:absolute;top:0;left:0;pointer-events:none}
+.era-band{position:absolute;left:0;border-top:1px dashed #142339}
+.era-lc{position:absolute;left:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8px;border-right:1px solid #1c2c46}
+.era-n{color:#7b8aa3;font-size:9px;font-weight:700;line-height:1.35;letter-spacing:.02em}
+.era-y{color:#3a4d6b;font-size:7.5px;margin-top:2px}
+.era-tag{font-size:7px;margin-top:4px;padding:1px 5px;border-radius:3px;letter-spacing:.03em}
+.node{position:absolute;border-radius:6px;padding:7px 8px 6px;cursor:pointer;transition:opacity .18s,box-shadow .18s;border-width:1.5px;border-style:solid;z-index:20}
+.node:hover{filter:brightness(1.14)}
+.node.mini{padding:5px 7px 5px;opacity:.8;border-style:dashed}
+.node.mini .nn{font-size:9px}
+.node.mini .ns{font-size:6.5px;line-height:1.32;padding-left:9px}
+.node.mini .nb{font-size:6px}
+.nh{display:flex;align-items:flex-start;gap:4px;margin-bottom:3px}
+.nd{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.nn{font-size:10px;font-weight:700;line-height:1.2;letter-spacing:.01em}
+.nb{font-size:6.5px;padding:0 3px;border-radius:2px;margin-left:auto;flex-shrink:0;align-self:flex-start;letter-spacing:.03em;border:1px solid}
+.ns{font-size:7.5px;line-height:1.4;padding-left:11px;opacity:.74}
+.event{position:absolute;border-radius:18px;padding:5px 11px;cursor:pointer;transition:opacity .18s,box-shadow .18s;border:1.5px solid;z-index:30;text-align:center}
+.event:hover{filter:brightness(1.15)}
+.ev-n{font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.ev-s{font-size:7px;opacity:.8;white-space:nowrap;margin-top:1px}
+#detail{position:fixed;bottom:0;left:0;right:0;max-height:240px;overflow-y:auto;padding:12px 20px 16px;border-top:2px solid;z-index:300;transform:translateY(100%);transition:transform .22s ease;backdrop-filter:blur(7px)}
+#detail.open{transform:translateY(0)}
+#dcl{position:absolute;top:9px;right:14px;background:transparent;border:none;color:#64748b;cursor:pointer;font-size:15px;font-family:monospace}
+.dt{font-size:12.5px;font-weight:700;letter-spacing:.04em;display:inline}
+.db{display:inline-block;margin-left:7px;font-size:8px;padding:1px 6px;border-radius:3px}
+.dd{font-size:10.5px;line-height:1.68;margin:7px 0 10px}
+.dcs{display:flex;gap:18px;flex-wrap:wrap}
+.cb label{color:#475569;font-size:8px;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:3px}
+.cr{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.cd{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.cn{color:#94a3b8;font-size:9px}.cl{color:#64748b;font-size:8px}
+.river-label{font-weight:700;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div id="header">
+  <div id="title">경제사상의 두 강줄기 — 고전학파(시장) vs 케인즈주의(정부), 그리고 기술주의의 부상</div>
+  <div id="subtitle">강의 폭 = 각 시대의 패러다임 우위 · 금색 마름모 = 시장 레짐을 바꾼 패러다임 충격 · 황색 굵은 선 = 연준의장 계승(두 강을 오가는 진자) · 우측 적색 점선(작은 카드) = 중국 지도자 계보(마르크스→마오→덩→장쩌민→후진타오→시진핑) · 적색 점선 칩 = 현대 중국사 이벤트<br>카드/이벤트 클릭 → 상세 설명·계보 확인 &nbsp;|&nbsp; 우측 열을 위→아래로 읽으면 미중 패권의 흐름이 한눈에</div>
+  <div id="legend"></div>
+</div>
+<div id="wrap"><div id="chart"><svg id="svg"></svg></div></div>
+<div id="detail"><button id="dcl">✕</button><div id="dc"></div></div>
+
+<script>
+// ═══ Layout constants ═══
+const ROW_H=122, ERA_PAD=18, GUTTER=50, TOP=36, LABEL_W=128, NW=152, NH=94;
+const laneX={C0:215,C1:380,C2:545,CW:712,K0:880,K1:1045,K2:1210,CN:1360};
+const SPINE=712, xCax=380, xKax=1045, xTax=890;
+const TOTAL_W=1456;
+
+// ═══ Lineage colors ═══
+const LINE={
+  cl:{bg:'#0a1f3f',bd:'#1d4ed8',dot:'#60a5fa',tx:'#bfdbfe',name:'고전학파 (시장)'},
+  ke:{bg:'#2a0a14',bd:'#be123c',dot:'#fb7185',tx:'#fecdd3',name:'케인즈주의 (정부)'},
+  ws:{bg:'#04211f',bd:'#0d9488',dot:'#2dd4bf',tx:'#99f6e4',name:'월스트리트 실세'},
+  te:{bg:'#052310',bd:'#15803d',dot:'#4ade80',tx:'#bbf7d0',name:'기술주의 (국가-기술)'},
+  en:{bg:'#1f0d04',bd:'#9a3412',dot:'#ea580c',tx:'#fdba74',name:'경제민족주의 (국가·산업)'},
+  cn:{bg:'#1c0a0c',bd:'#991b1b',dot:'#ef4444',tx:'#fca5a5',name:'중국 사상계보 (배경)'},
+};
+const EVC={bg:'#241803',bd:'#a16207',dot:'#facc15',tx:'#fde68a'};
+
+// ═══ Eras (market regimes) ═══
+const ERAS=[
+  {id:1,name:'① 고전 정통',        y:'1776–1929',  rows:1, tag:'시장 우위',     tagc:'#1d4ed8'},
+  {id:2,name:'② 케인즈 혁명',      y:'1929–1970s', rows:1, tag:'정부 우위',     tagc:'#be123c'},
+  {id:3,name:'③ 신자유주의 반혁명',y:'1970s–1989', rows:3, tag:'시장 복귀',     tagc:'#1d4ed8'},
+  {id:4,name:'④ 대안정기·세계화',  y:'1990–2007',  rows:1, tag:'시장 우위',     tagc:'#1d4ed8'},
+  {id:5,name:'⑤ 금융위기·QE',     y:'2008–2019',  rows:1, tag:'정부 복귀',     tagc:'#be123c'},
+  {id:6,name:'⑥ 팬데믹·인플레·QT',y:'2020–2023',  rows:1, tag:'개입 정점→반전',tagc:'#9333ea'},
+  {id:7,name:'⑦ 신냉전·기술주의',  y:'2024–',      rows:2, tag:'기술주의 부상', tagc:'#15803d'},
+];
+// compute y
+let yc=TOP;
+ERAS.forEach(e=>{e.top=yc;e.h=ERA_PAD*2+e.rows*ROW_H;e.bot=e.top+e.h;e.center=e.top+e.h/2;yc=e.bot+GUTTER;});
+const TOTAL_H=yc-GUTTER+44;
+const eraById={}; ERAS.forEach(e=>eraById[e.id]=e);
+
+// ═══ River dominance (half-widths per era) ═══
+const hwC={1:300,2:130,3:300,4:295,5:155,6:175,7:265};
+const hwK={1:0,2:215,3:95,4:120,5:300,6:285,7:140};
+
+// ═══ Nodes ═══
+const NODES=[
+  {id:'smith',  name:'애덤 스미스',   sub:'『국부론』 1776\n보이지 않는 손·자유시장',        line:'cl',type:'학파', era:1,lane:'C1',row:0},
+  {id:'econat', name:'해밀턴·리스트', sub:'해밀턴 『제조업보고서』1790\n리스트 유치산업론·"국가=힘"',line:'en',type:'경제민족',era:1,lane:'K0',row:0},
+  // ── 중국 사상계보 (배경, mini) ──
+  {id:'marx',   name:'카를 마르크스', sub:'『자본론』 1867\n자본주의 비판·계획경제',        line:'cn',type:'사상', era:1,lane:'CN',row:0,mini:true},
+  {id:'mao',    name:'마오쩌둥',     sub:'1949 건국·중앙계획경제\n대약진·문화대혁명',       line:'cn',type:'중국', era:2,lane:'CN',row:0,mini:true},
+  {id:'deng',   name:'덩샤오핑',     sub:'1978 개혁개방\n사회주의 시장경제',                line:'cn',type:'중국', era:3,lane:'CN',row:0,mini:true},
+  {id:'jiang',  name:'장쩌민',       sub:'1989–2002 · 상하이방\n3개 대표론·WTO 가입',         line:'cn',type:'중국', era:4,lane:'CN',row:0,mini:true},
+  {id:'hu',     name:'후진타오',     sub:'2002–2012 · 공청단\n화평굴기·조화사회',            line:'cn',type:'중국', era:5,lane:'CN',row:0,mini:true},
+  {id:'keynes', name:'J.M. 케인즈',   sub:'『일반이론』 1936\n정부의 총수요 관리',           line:'ke',type:'학파', era:2,lane:'K1',row:0},
+  {id:'fdr',    name:'F. 루스벨트',   sub:'뉴딜 1933\n케인즈 혁명의 정치 실행',              line:'ke',type:'대통령',era:2,lane:'K0',row:0},
+  {id:'hayek',  name:'하이에크',      sub:'오스트리아학파 / 노벨 1974\n계획경제 비판·가격=정보', line:'cl',type:'학파', era:3,lane:'C0',row:0},
+  {id:'friedman',name:'밀턴 프리드먼',sub:'시카고·통화주의 / 노벨 1976\n"인플레는 화폐적 현상"',line:'cl',type:'학파', era:3,lane:'C1',row:0},
+  {id:'thatcher',name:'마거릿 대처',  sub:'영국 총리 1979–90\n하이에크 신봉·TINA·민영화',     line:'cl',type:'총리', era:3,lane:'C2',row:0},
+  {id:'lucas',  name:'로버트 루카스', sub:'합리적 기대 / 노벨 1995\n새고전파·정책 무력성 명제',line:'cl',type:'학파', era:3,lane:'C2',row:2},
+  {id:'laffer', name:'아서 래퍼',     sub:'공급주의 / 래퍼 곡선 1974\n감세→성장·세수',         line:'cl',type:'학파', era:3,lane:'C0',row:1},
+  {id:'volcker',name:'폴 볼커',       sub:'연준의장 1979–87\n볼커쇼크·금리 20%',              line:'cl',type:'연준', era:3,lane:'C1',row:1},
+  {id:'reagan', name:'로널드 레이건', sub:'40대 대통령\n감세·규제완화·작은정부',              line:'cl',type:'대통령',era:3,lane:'C2',row:1},
+  {id:'soros',  name:'조지 소로스',   sub:'퀀텀펀드 / 재귀성 이론\n효율시장 가설 비판',        line:'ws',type:'월街', era:3,lane:'CW',row:0},
+  {id:'greenspan',name:'앨런 그린스펀',sub:'연준의장 1987–2006\n자유시장·저금리(대안정기)',    line:'cl',type:'연준', era:4,lane:'C1',row:0},
+  {id:'shiller',name:'로버트 실러',   sub:'행동재무 / 노벨 2013\n비이성적 과열·자산버블 경고',  line:'ke',type:'학파', era:4,lane:'K1',row:0},
+  {id:'druck',  name:'스탠리 드러켄밀러',sub:'소로스 수석운용역(1988–2000)\n연30% 무손실·92파운드공략',line:'ws',type:'월街',era:4,lane:'CW',row:0},
+  {id:'dalio',  name:'레이 달리오',   sub:'브리지워터 창업\n부채 사이클·『변화하는 세계질서』',line:'ws',type:'월街', era:5,lane:'CW',row:0},
+  {id:'taleb',  name:'나심 탈레브',   sub:'옵션 트레이더·철학자\n블랙스완·안티프래질',        line:'ws',type:'월街', era:6,lane:'CW',row:0},
+  {id:'bernanke',name:'벤 버냉키',    sub:'연준의장 2006–14\nQE로 위기 대응(개입 부활)',       line:'ke',type:'연준', era:5,lane:'K0',row:0},
+  {id:'yellen', name:'재닛 옐런',     sub:'연준의장 2014–18 → 재무\n노동시장 중심 케인지언',    line:'ke',type:'연준', era:5,lane:'K1',row:0},
+  {id:'powell', name:'제롬 파월',     sub:'연준의장 2018–2026\n무제한 QE → 공격적 QT',         line:'ke',type:'연준', era:6,lane:'K0',row:0},
+  {id:'bessent',name:'스콧 베선트',   sub:'재무장관 2025–\n공급주의+재정규율(3-3-3)',         line:'cl',type:'재무', era:7,lane:'C0',row:0},
+  {id:'warsh',  name:'케빈 워시',     sub:'연준의장 2026– (17대·현직)\n후버연구소·사운드머니·QE반대',line:'cl',type:'연준', era:7,lane:'C1',row:0},
+  {id:'trump',  name:'도널드 트럼프', sub:'45·47대 대통령\n감세 계승 + 관세·산업정책 이탈',    line:'cl',type:'대통령',era:7,lane:'C2',row:0},
+  {id:'thiel',  name:'피터 틸',       sub:'팔란티어·파운더스펀드 창업\n테크자유지상→국가주의·반민주',line:'te',type:'기술', era:7,lane:'CW',row:1},
+  {id:'karp',   name:'알렉스 카프',   sub:'팔란티어 CEO\n『The Technological Republic』 2025',line:'te',type:'기술', era:7,lane:'K0',row:1},
+  {id:'xi',     name:'시진핑',        sub:'신질생산력·신형거국체제\n당-국가 주도 기술굴기',     line:'te',type:'국가기술',era:7,lane:'K1',row:1},
+];
+
+// ═══ Events (regime-shift markers, in gutters on spine) ═══
+const EVENTS=[
+  {id:'ev_dep',  name:'대공황',          sub:'1929',         afterEra:1},
+  {id:'ev_stag', name:'스태그플레이션',  sub:'1970s',        afterEra:2},
+  {id:'ev_china',name:'중국 WTO 가입',   sub:'2001 · 차이나쇼크',afterEra:3},
+  {id:'ev_gfc',  name:'글로벌 금융위기', sub:'2008 · QE 시대 개막',afterEra:4},
+  {id:'ev_covid',name:'COVID-19',        sub:'2020 · MMT부양 → 인플레·QT',afterEra:5},
+  {id:'ev_ai',   name:'AI 혁명·미중 기술패권',sub:'2024–',    afterEra:6},
+  // ── 현대 중국사 이벤트 (배경, 우측 적색 칩) ──
+  {id:'cev_tam', name:'톈안먼 사건',        sub:'1989',          afterEra:3, cn:true},
+  {id:'cev_oly', name:'베이징올림픽·4조위안',sub:'2008',          afterEra:4, cn:true},
+  {id:'cev_bri', name:'일대일로·제조2025',  sub:'2013·2015',     afterEra:5, cn:true},
+  {id:'cev_chip',name:'반도체전쟁·기술자립',sub:'2018–',         afterEra:6, cn:true},
+];
+EVENTS.forEach(ev=>{const e=eraById[ev.afterEra]; ev.x=ev.cn?laneX.CN:SPINE; ev.y=e.bot+GUTTER/2;});
+const evById={}; EVENTS.forEach(ev=>evById[ev.id]=ev);
+
+// ═══ Edges ═══
+// kind: cl/ke/ws/te genealogy, fed succession, bridge, event
+const EDGES=[
+  // Classical genealogy (smith = common root)
+  {f:'smith',t:'hayek',   k:'cl'},
+  {f:'smith',t:'friedman',k:'cl'},
+  {f:'smith',t:'lucas',   k:'cl'},
+  {f:'friedman',t:'lucas',k:'cl',lbl:'합리적기대로 미시기초화'},
+  {f:'smith',t:'laffer',  k:'cl',lbl:'공급=수요 (세이)'},
+  {f:'hayek',t:'thatcher',k:'cl',lbl:'TINA·사상기반'},
+  {f:'hayek',t:'reagan',  k:'cl',lbl:'자유시장 이념'},
+  {f:'thatcher',t:'reagan',k:'cl',lbl:'신자유주의 동맹',dash:true},
+  {f:'laffer',t:'reagan', k:'cl',lbl:'공급주의 감세'},
+  {f:'reagan',t:'trump',  k:'cl',lbl:'공화당 계승'},
+  {f:'laffer',t:'bessent',k:'cl'},
+  // Economic nationalism root (해밀턴·리스트) → 트럼프·중국
+  {f:'econat',t:'trump',  k:'en',lbl:'관세·산업정책',dash:true},
+  {f:'econat',t:'xi',     k:'en',lbl:'국가주도 발전모델',dash:true},
+  // Keynesian genealogy (keynes = root)
+  {f:'keynes',t:'fdr',    k:'ke',lbl:'뉴딜로 구현'},
+  {f:'keynes',t:'bernanke',k:'ke',lbl:'위기 개입'},
+  {f:'keynes',t:'yellen', k:'ke'},
+  {f:'keynes',t:'shiller',k:'ke',lbl:'동물적 본능·행동재무',dash:true},
+  {f:'soros', t:'shiller',k:'br',lbl:'효율시장 비판 공유',dash:true},
+  // Cross-bridge: classical theory informs keynesian-era Fed
+  {f:'friedman',t:'bernanke',k:'br',lbl:'화폐사 연구',dash:true},
+  // Fed succession (institutional pendulum)
+  {f:'volcker',t:'greenspan',k:'fed'},
+  {f:'greenspan',t:'bernanke',k:'fed'},
+  {f:'bernanke',t:'yellen',k:'fed'},
+  {f:'yellen',t:'powell', k:'fed'},
+  {f:'powell',t:'warsh',  k:'fed',lbl:'사운드머니 복귀'},
+  // Wall Street lineage
+  {f:'soros',t:'druck',   k:'ws',lbl:'수석운용역 1988'},
+  {f:'druck',t:'bessent', k:'ws',lbl:'직접 고용·부자관계 1991'},
+  {f:'druck',t:'warsh',   k:'ws',lbl:'동지',dash:true},
+  {f:'druck',t:'dalio',   k:'ws',lbl:'동시대 매크로',dash:true},
+  {f:'dalio',t:'taleb',   k:'ws',dash:true},
+  {f:'ev_covid',t:'taleb',k:'ev',lbl:'블랙스완 모먼트'},
+  {f:'dalio',t:'ev_ai',   k:'ws',lbl:'변화하는 세계질서·미중',dash:true},
+  // China ideological lineage (배경, 점선) — 마르크스→마오→덩→시진핑
+  {f:'marx',t:'mao',      k:'cn',dash:true},
+  {f:'mao', t:'deng',     k:'cn',lbl:'계획경제→개혁개방',dash:true},
+  {f:'deng',t:'jiang',    k:'cn',dash:true},
+  {f:'jiang',t:'hu',      k:'cn',lbl:'고도성장기',dash:true},
+  {f:'hu',  t:'xi',       k:'cn',lbl:'국가주도 기술주의로',dash:true},
+  // Technologism — 서구(틸·카프) vs 중국(시진핑)
+  {f:'thiel',t:'karp',    k:'te',lbl:'팔란티어 공동창업 2003'},
+  {f:'ev_ai',t:'thiel',   k:'te'},
+  {f:'ev_ai',t:'karp',    k:'te'},
+  {f:'ev_china',t:'xi',   k:'te',lbl:'국가주도 기술굴기'},
+  {f:'xi',t:'ev_ai',      k:'te',lbl:'기술패권 도전',dash:true},
+  {f:'thiel',t:'trump',   k:'te',lbl:'JD밴스 후원·정치동맹',dash:true},
+  {f:'trump',t:'karp',    k:'te',lbl:'국가-기술 동맹',dash:true},
+  // Regime shifts (event → paradigm)
+  {f:'ev_dep',t:'keynes',  k:'ev',lbl:'케인즈 혁명 촉발'},
+  {f:'ev_dep',t:'fdr',     k:'ev',lbl:'대공황 대응',dash:true},
+  {f:'ev_stag',t:'friedman',k:'ev',lbl:'반혁명 촉발'},
+  {f:'ev_stag',t:'lucas',  k:'ev',lbl:'반혁명 촉발'},
+  {f:'shiller',t:'ev_gfc', k:'ev',lbl:'버블 경고 적중',dash:true},
+  {f:'ev_gfc',t:'bernanke',k:'ev'},
+];
+const EDGE_C={cl:'#60a5fa',ke:'#fb7185',ws:'#2dd4bf',te:'#4ade80',fed:'#f59e0b',br:'#c084fc',ev:'#facc15',cn:'#ef4444',en:'#fb923c'};
+
+// ═══ Details ═══
+const DET={
+  smith:'『국부론』(1776). 보이지 않는 손·분업·자유시장. "시장은 스스로 균형을 찾는다"는 고전학파의 원점. 이후 모든 자유시장 계보(통화주의·합리적기대·공급주의)의 공통 조상.',
+  keynes:'『일반이론』(1936). 대공황을 배경으로 "시장은 스스로 완전고용을 회복하지 못하므로 정부가 총수요를 관리해야 한다"고 주장. 케인즈 혁명. 전후 서구 정책의 정통이 됨.',
+  fdr:'프랭클린 D. 루스벨트(32대 대통령, 1933–45). 대공황 한복판에서 뉴딜 — 대규모 공공사업·금융규제·사회보장으로 정부가 시장에 적극 개입. 케인즈 사상의 정치적 구현이자, 큰 정부·복지국가 패러다임의 정치적 출발점. 고전 진영의 레이건에 대응하는 케인즈 진영의 정치 얼굴.',
+  hayek:'오스트리아학파. 『노예의 길』(1944). 중앙계획 비판, 가격이 분산된 정보를 전달한다는 통찰. 케인즈주의에 맞선 자유시장 진영의 사상적 기둥. 노벨 1974. 레이건·대처에 직접 영향.',
+  friedman:'시카고학파·통화주의. "인플레는 언제나 화폐적 현상." 케인즈식 재정개입 대신 통화 규칙을 주장. 스태그플레이션(1970s)으로 케인즈주의가 무너지자 주류로 부상. 노벨 1976. ★ 흥미롭게도 그의 대공황 화폐사 연구가 훗날 버냉키 QE의 이론적 토대가 됨 — 두 강을 잇는 다리.',
+  lucas:'시카고학파·새고전파(New Classical). 합리적 기대(rational expectations) 가설로 프리드먼의 자연실업률 가설에 미시적 기초를 부여. "사람들이 정책을 미리 합리적으로 예상하므로 체계적 수요관리는 무력하다"(정책 무력성 명제·루카스 비판). 케인즈식 미세조정의 이론적 토대를 결정적으로 무너뜨려 고전학파 반혁명을 완성. 노벨 1995. ★ 스미스→프리드먼→루카스로 이어지는 자유시장 강줄기의 현대적 종착점.',
+  shiller:'예일대 행동경제학·행동재무의 대표 주자. 『비이성적 과열』(2000)로 닷컴버블을, 2005년 개정판으로 주택버블을 경고해 2008 금융위기를 예견. 케인즈의 "동물적 본능(animal spirits)"을 자산시장에 되살려 효율시장 가설을 비판 — 가격은 펀더멘털이 아니라 군중심리·내러티브로 출렁인다. 노벨 2013(효율시장의 유진 파마와 공동수상이라는 아이러니). ★ 루카스의 "완전 합리적 인간"에 맞선 "제한적 합리성"의 학술적 거점이자, 소로스 재귀성·탈레브 블랙스완의 시장회의론을 학문적으로 떠받치는 축.',
+  econat:'경제 민족주의 / 발전국가 전통. 알렉산더 해밀턴 『제조업 보고서』(1790) — 유치산업 보호·관세로 제조업과 국가 안보를 키운다. 프리드리히 리스트 『정치경제학의 국민적 체계』(1841)가 이를 이론화 — "국가의 목표는 부가 아니라 힘(power)이며, 부는 그 부산물." 애덤 스미스의 자유무역에 정면으로 맞선 제3의 전통. ★ 트럼프의 관세·산업정책, 중국의 국가주도 발전모델, 카프式 국가-기술주의가 공유하는 사상적 조상.',
+  laffer:'공급주의·래퍼 곡선(1974). 감세가 성장과 세수를 늘린다는 논리. 고전학파의 "공급이 수요를 창출한다"(세이)는 직관의 현대판. 레이건·트럼프 감세의 이론적 정당화.',
+  volcker:'연준의장 1979–87. 금리를 20%까지 올려 두 자릿수 인플레를 제압(볼커 쇼크). 프리드먼식 통화규율을 실천해 스태그플레이션 시대를 끝냄. 사운드머니 전통의 원류.',
+  reagan:'40대 대통령. 감세(ERTA)·규제완화·작은 정부. 하이에크·프리드먼·래퍼의 사상을 정치로 구현. 신자유주의 반혁명의 정치적 얼굴.',
+  thatcher:'영국 총리(1979–90). 하이에크 신봉자. "대안은 없다(TINA)"를 내걸고 국유기업 민영화·노조 약화·금융빅뱅·긴축을 단행. 레이건과 함께 신자유주의 혁명을 이끈 정치적 쌍두 — 대서양 양안에서 동시에 케인즈 합의를 무너뜨림.',
+  greenspan:'연준의장 1987–2006. 자유시장 신봉, 저금리·탈규제. 인플레 안정기(대안정기)를 주재했으나 그 장기 저금리가 2008 버블의 씨앗이 됨. 2008 청문회에서 "세계관에 결함" 인정.',
+  bernanke:'연준의장 2006–14. 대공황 연구자. QE(양적완화)로 위기 대응 → 케인즈식 정부 개입의 부활. 단, 그 이론적 뿌리는 프리드먼의 화폐사 연구. ★ 고전·케인즈 두 계보가 교차하는 지점.',
+  yellen:'연준의장 2014–18, 이후 바이든 재무장관. 노동시장 중심 케인지언. 초저금리 장기화. 케인즈 계보의 정책 실천가.',
+  powell:'연준의장 2018–2026. 실용주의자. COVID 때 무제한 QE → 인플레 뒤 공격적 QT. 두 패러다임 사이를 오간 조정자. 트럼프의 조기 해임 압박에 저항했으나 2026.5 임기 만료로 퇴임, 워시에게 의장직 승계.',
+  bessent:'재무장관 2025–. 드러켄밀러가 1991년 소로스펀드에 고용한 매크로 투자자. 공급주의 + 재정규율(3-3-3 플랜). 월스트리트 실무와 고전학파 정책의 결합. 소로스 출신이나 정책은 고전학파.',
+  warsh:'제17대 연준의장(2026.5 취임, 파월 후임 — 상원 54-45 인준). 후버연구소. QE 반대·사운드머니. 볼커 전통의 현대 계승자. 드러켄밀러의 동지. 트럼프의 Fed 개혁 요구와 정합하는 규칙기반·재량축소 노선.',
+  trump:'45·47대 대통령. 감세·규제완화는 고전학파 계승, 그러나 고관세·산업정책·연준 압박은 이탈. 2기에는 기술주의·미중 패권경쟁과 결합 — 틸(JD밴스 후원)·카프(팔란티어)와 국가-기술 동맹.',
+  soros:'퀀텀펀드. 재귀성(reflexivity) 이론 — 시장은 효율적이지 않고 참여자 인식이 현실을 바꾼다(효율시장 가설 비판). 1992 파운드 공략. 글로벌 매크로의 대부. 드러켄밀러를 키움.',
+  dalio:'브리지워터 어소시에이츠(세계 최대 헤지펀드) 창업. 단순 트레이더가 아니라 역사적 거시 프레임워크의 사상가. 「경제 기계는 어떻게 작동하는가」 — 단기(약 8년)·장기(약 100년) 부채 사이클. 『변화하는 세계질서』 — 500년간 패권의 흥망을 "Big Cycle"(신흥강국 부상 → 기축통화 → 과잉부채 → 화폐남발 → 쇠퇴)로 모형화. 미·중이 무역·기술·지정학·자본 4대 전쟁 중이라 진단하고 달러 기축의 장기 쇠퇴를 경고. ★ 이 차트의 미중 패권·중국 부상 서사를 시장 관점에서 떠받치는 거시 프레임워크.',
+  taleb:'레바논계 미국 옵션 트레이더 출신 수리통계학자·철학자(Universa 자문). 5부작 『인세르토』 — 『블랙스완』(2007, 금융위기 직전)·『안티프래질』. "팻 테일(희귀·극단 사건)이 가장 큰 결과를 낳지만 가장 예측 불가." "예측하려 말고 충격에서 오히려 이득을 얻는 구조(antifragile)를 설계하라." 정량 리스크 모델과 전문가 예측에 대한 근본 회의. 2008·COVID 충격을 사상으로 포착한 실전가-사상가.',
+  druck:'소로스의 수석운용역(1988–2000). 1992 파운드 공략 실설계자. Duquesne에서 연 30% 무손실 전설. ★ 1991년 베선트를 직접 고용, "부자 같은 관계". 재정적자 비판·관세 회의론(10% 상한). 베선트·워시의 멘토. 월스트리트→트럼프 경제팀을 잇는 유일한 시장 발 계보.',
+  thiel:'팔란티어·파운더스펀드 공동창업, 페이팔 마피아의 정신적 지주. 『제로 투 원』 — "경쟁이 아닌 독점, 0→1의 수직적 혁신". 1970년대 이후 기술이 정체했다는 stagnation 테제. 「어느 자유지상주의자의 교육」(2009)에서 "자유와 민주주의는 더 이상 양립 불가"라 선언하며 테크-자유지상주의에서 국가주의·반민주로 선회. JD 밴스를 만들고 트럼프 2기를 떠받친 실리콘밸리 킹메이커. 카프의 동업자이자 ★ 서구 기술주의의 자본·이념 축.',
+  karp:'팔란티어 CEO(피터 틸과 2003년 공동창업). 『The Technological Republic』(2025). "실리콘밸리는 소비앱에서 벗어나 국방·안보 등 국가적 난제로 돌아가야 한다"며 기술과 국가의 재결합(Manhattan Project 모델)을 주장. Hard Power(기술적 국방력) + Soft Belief(서구 우월성에 대한 믿음). 자유시장(고전)도 수요관리(케인즈)도 아닌 국가-기술 융합이라는 새 패러다임의 사상가. "기술 경쟁에서 지면 서구가 자유를 잃는다."',
+  marx:'『자본론』(1867). 자본주의의 내적 모순을 비판하고 계획경제·공산주의를 전망. 애덤 스미스의 시장 낙관론에 대한 가장 근본적 반테제. 20세기 중국·소련 계획경제의 사상적 뿌리. (주류 경제사에서는 방계이나, 중국 계보의 출발점)',
+  mao:'1949년 중화인민공화국 건국. 소련식 중앙계획경제·집단농장. 대약진운동·문화대혁명. 시장을 배격한 순수 계획경제 실험의 정점이자, 이후 덩샤오핑 개혁개방이 극복하려 한 출발선.',
+  deng:'1978년 개혁개방. "검은 고양이든 흰 고양이든 쥐만 잘 잡으면 된다." 계획경제에 시장 기제를 접목한 「사회주의 시장경제」. 오늘날 중국 국가자본주의의 설계자이자, 시진핑 국가주도 기술주의 모델의 직접 전신. "도광양회"(힘을 감추고 때를 기다린다) 외교노선.',
+  jiang:'장쩌민(총서기 1989–2002, 상하이방). 톈안먼 직후 집권, 덩의 1992 남순강화 뒤 시장화 가속. 「3개 대표론」으로 자본가의 공산당 입당 허용 — 당이 시장경제를 포용. 2001년 WTO 가입으로 "세계의 공장"·초고속 성장의 토대를 놓음.',
+  hu:'후진타오(총서기 2002–2012, 공청단). 「화평굴기(평화로운 부상)」·「조화사회」. 베이징올림픽(2008)으로 G2 부상 과시. 글로벌 금융위기에 4조 위안 부양으로 세계경제를 견인 → 중국 영향력 급팽창. 고도성장의 정점이자 국가자본주의 심화기.',
+  cev_tam:'톈안먼 사건(1989). 민주화 시위 무력진압. "정치적 자유화는 봉쇄, 경제 시장화는 가속"이라는 권위주의적 시장경제 노선을 확정. 이후 미·중 인권·체제 갈등의 원점.',
+  cev_oly:'베이징올림픽·4조 위안 부양(2008). 올림픽으로 G2 부상을 선언한 해, 글로벌 금융위기에 약 5,860억 달러 초대형 부양으로 세계경제 회복을 견인. 미국 단극(unipolar) 체제 균열의 분기점.',
+  cev_bri:'일대일로(2013)·중국제조2025(2015). 유라시아 인프라·영향권 확장(BRI)과 반도체·AI·로봇 등 첨단제조 자립 국가전략. 미국이 중국을 "전략적 경쟁자"로 규정하게 된 직접 계기 — 미중 기술패권 경쟁의 방아쇠.',
+  cev_chip:'반도체전쟁·기술자립(2018–). 미중 무역전쟁과 화웨이·SMIC 제재. 중국은 「신질생산력」·자립으로 응전. AI·반도체 기술 디커플링이 신냉전의 핵심 전장으로 부상.',
+  xi:'중국 공산당 총서기. 「신질생산력(新质生产力)」(2023~)을 최우선 국정과제로 격상 — 토지·노동 투입형 성장에서 기술혁신 주도 성장으로 전환. 「신형 거국체제(新型举国体制)」로 자본 배분을 당-국가가 중앙집중 통제, AI·반도체 자립과 첨단기술 굴기를 추진. 시장(고전)도 수요관리(케인즈)도 아닌, 마르크스주의에 기반한 ★ 당-국가 주도 기술주의. 서구 기술주의(틸·카프)가 응답하는 도전의 원천이자, 미중 기술패권 경쟁의 한 극. ★ 마르크스→마오→덩샤오핑으로 이어진 중국 사상계보의 현재 정점.',
+  ev_dep:'대공황(1929). 고전학파의 "시장 자기교정" 신념이 붕괴. 케인즈 혁명의 방아쇠 — 정부 개입 패러다임의 시작.',
+  ev_stag:'스태그플레이션(1970s). 고물가+고실업 동시 발생으로 케인즈주의가 설명·해결에 실패. 통화주의·공급주의·합리적기대 등 고전학파 반혁명의 방아쇠.',
+  ev_china:'중국 WTO 가입(2001). 세계화의 정점, "차이나 쇼크"로 서구 제조업 공동화. 훗날 보호무역·기술주의 전환과 미중 기술패권 경쟁의 배경.',
+  ev_gfc:'글로벌 금융위기(2008). 리먼 붕괴. 자유시장 만능론에 타격, 케인즈주의·정부개입 부활. 연준 QE로 대차대조표 4배 팽창 → 제로금리·자산부양 시대 개막.',
+  ev_covid:'COVID-19(2020). 사상 최대 재정·통화 부양(MMT의 순간). 개입주의의 정점. 직후 40년 만의 인플레이션 → QT(양적긴축)로 저금리 시대 종언.',
+  ev_ai:'AI 혁명·미중 기술패권(2024–). AI가 생산성·국방의 게임체인저로. 산업정책·국가-기술 융합(기술주의)이 새 시장 레짐으로 부상. 고전·케인즈 이분법을 넘어서는 제3의 패러다임. 중국의 국가주도 기술굴기(시진핑)에 서구가 공공-민간 기술동맹(틸·카프)으로 응전하는 양극 구도.',
+};
+
+// ═══ Position map ═══
+function pos(id){
+  if(NODES.find(n=>n.id===id)){
+    const n=NODES.find(n=>n.id===id), e=eraById[n.era];
+    const nw=n.mini?122:NW, nh=n.mini?56:NH;
+    const cx=laneX[n.lane], cy=e.top+ERA_PAD+n.row*ROW_H+NH/2;
+    return {cx,cy,hw:nw/2,hh:nh/2};
+  }
+  const ev=evById[id];
+  return {cx:ev.x,cy:ev.y,hw:80,hh:17};
+}
+
+// ═══ Render ═══
+window.addEventListener('DOMContentLoaded',()=>{
+  buildLegend();
+  const c=document.getElementById('chart');
+  c.style.width=TOTAL_W+'px'; c.style.height=TOTAL_H+'px';
+  buildRivers();
+  buildEras(c);
+  buildEdges();
+  buildNodes(c);
+  buildEvents(c);
+});
+
+function buildLegend(){
+  const l=document.getElementById('legend');
+  for(const k of ['cl','ke','ws','te','en','cn']){
+    const v=LINE[k];const d=document.createElement('div');d.className='leg';
+    d.innerHTML=`<div class="leg-d" style="background:${v.dot}"></div><span style="color:${v.tx}">${v.name}</span>`;
+    l.appendChild(d);
+  }
+  const items=[['시장 레짐 충격',EVC.dot,'d'],['연준 계승(진자)','#f59e0b','l'],['교차 영향','#c084fc','l']];
+  items.forEach(([nm,col,ty])=>{
+    const d=document.createElement('div');d.className='leg';
+    d.innerHTML=ty==='d'?`<div class="leg-d" style="background:${col}"></div><span style="color:#cbd5e1">${nm}</span>`
+      :`<div class="leg-l" style="border-color:${col}"></div><span style="color:#cbd5e1">${nm}</span>`;
+    l.appendChild(d);
+  });
+}
+
+function se(t,a){const el=document.createElementNS('http://www.w3.org/2000/svg',t);for(const[k,v]of Object.entries(a))el.setAttribute(k,v);return el;}
+
+function smoothRiver(axis,samples){
+  const L=samples.map(s=>({x:axis-s.w,y:s.y})), R=samples.map(s=>({x:axis+s.w,y:s.y}));
+  let d=`M ${L[0].x},${L[0].y}`;
+  for(let i=1;i<L.length;i++){const my=(L[i-1].y+L[i].y)/2;d+=` C ${L[i-1].x},${my} ${L[i].x},${my} ${L[i].x},${L[i].y}`;}
+  d+=` L ${R[R.length-1].x},${R[R.length-1].y}`;
+  for(let i=R.length-2;i>=0;i--){const my=(R[i+1].y+R[i].y)/2;d+=` C ${R[i+1].x},${my} ${R[i].x},${my} ${R[i].x},${R[i].y}`;}
+  return d+' Z';
+}
+
+function buildRivers(){
+  const svg=document.getElementById('svg');
+  svg.setAttribute('width',TOTAL_W); svg.setAttribute('height',TOTAL_H);
+  const defs=se('defs',{}); svg.appendChild(defs);
+  const grad=(id,c1,c2)=>{
+    const g=se('linearGradient',{id,x1:'0',y1:'0',x2:'0',y2:'1'});
+    g.appendChild(se('stop',{offset:'0',  'stop-color':c1}));
+    g.appendChild(se('stop',{offset:'1',  'stop-color':c2}));
+    defs.appendChild(g);
+  };
+  grad('gC','rgba(37,99,235,0.22)','rgba(37,99,235,0.05)');
+  grad('gK','rgba(190,18,60,0.22)','rgba(190,18,60,0.05)');
+  grad('gT','rgba(21,128,61,0.05)','rgba(34,197,94,0.30)');
+
+  const cs=[{w:hwC[1],y:TOP},...ERAS.map(e=>({w:hwC[e.id],y:e.center})),{w:hwC[7],y:TOTAL_H-8}];
+  const ks=[{w:hwK[1],y:TOP},...ERAS.map(e=>({w:hwK[e.id],y:e.center})),{w:hwK[7],y:TOTAL_H-8}];
+  svg.appendChild(se('path',{d:smoothRiver(xCax,cs),fill:'url(#gC)',stroke:'rgba(96,165,250,0.28)','stroke-width':'1'}));
+  svg.appendChild(se('path',{d:smoothRiver(xKax,ks),fill:'url(#gK)',stroke:'rgba(251,113,133,0.28)','stroke-width':'1'}));
+  // tech river (emerges era7)
+  const e6=eraById[6], e7=eraById[7];
+  const ts=[{w:6,y:e6.bot+GUTTER/2},{w:160,y:e7.center},{w:235,y:e7.bot},{w:265,y:TOTAL_H-8}];
+  svg.appendChild(se('path',{d:smoothRiver(xTax,ts),fill:'url(#gT)',stroke:'rgba(74,222,128,0.30)','stroke-width':'1'}));
+
+  // river head labels
+  const lab=(x,y,t1,t2,col,size)=>{
+    const g=se('text',{x,y,'text-anchor':'middle',fill:col,'font-family':"'Courier New',monospace",class:'river-label'});
+    g.setAttribute('font-size',size); g.setAttribute('opacity','0.5');
+    const l1=se('tspan',{x,dy:'0'}); l1.textContent=t1; g.appendChild(l1);
+    const l2=se('tspan',{x,dy:'13','font-size':'8.5','opacity':'0.8'}); l2.textContent=t2; g.appendChild(l2);
+    svg.appendChild(g);
+  };
+  lab(360,eraById[2].center,'고전학파 · CLASSICAL','시장은 스스로 균형을 찾는다','#93c5fd','15');
+  lab(1045,eraById[2].bot+18,'케인즈주의 · KEYNESIAN','정부가 총수요를 관리한다','#fda4af','15');
+  lab(xTax+40,e7.bot+24,'기술주의 · TECHNOLOGISM','서구(틸·카프) vs 중국(시진핑)','#86efac','13');
+}
+
+function buildEras(c){
+  ERAS.forEach(e=>{
+    const b=document.createElement('div');b.className='era-band';
+    b.style.cssText=`top:${e.top}px;width:${TOTAL_W}px;height:${e.h}px`;
+    const lc=document.createElement('div');lc.className='era-lc';
+    lc.style.cssText=`top:${e.top}px;width:${LABEL_W}px;height:${e.h}px`;
+    lc.innerHTML=`<div class="era-n">${e.name}</div><div class="era-y">${e.y}</div>`+
+      `<div class="era-tag" style="background:${e.tagc}33;color:${e.tagc==='#9333ea'?'#c4b5fd':e.tagc==='#15803d'?'#86efac':e.tagc==='#be123c'?'#fda4af':'#93c5fd'};border:1px solid ${e.tagc}66">${e.tag}</div>`;
+    c.appendChild(b); c.appendChild(lc);
+  });
+}
+
+function buildEdges(){
+  const svg=document.getElementById('svg');
+  EDGES.forEach(e=>{
+    const a=pos(e.f), b=pos(e.t); if(!a||!b)return;
+    let pd,ax,ay,adir;
+    if(Math.abs(a.cy-b.cy)<12){
+      const ltr=a.cx<b.cx;
+      const x1=a.cx+(ltr?a.hw:-a.hw), x2=b.cx+(ltr?-b.hw:b.hw), y1=a.cy,y2=b.cy;
+      const dx=Math.abs(x2-x1)*0.4;
+      pd=`M${x1},${y1} C${x1+(ltr?dx:-dx)},${y1} ${x2+(ltr?-dx:dx)},${y2} ${x2},${y2}`;
+      ax=x2;ay=y2;adir=ltr?'r':'l';
+    }else{
+      const dn=a.cy<b.cy;
+      const y1=a.cy+(dn?a.hh:-a.hh), y2=b.cy+(dn?-b.hh:b.hh), x1=a.cx,x2=b.cx;
+      const dy=Math.max(Math.abs(y2-y1)*0.42,26)*(dn?1:-1);
+      pd=`M${x1},${y1} C${x1},${y1+dy} ${x2},${y2-dy} ${x2},${y2}`;
+      ax=x2;ay=y2;adir=dn?'d':'u';
+    }
+    const col=EDGE_C[e.k], fed=e.k==='fed';
+    svg.appendChild(se('path',{d:pd,fill:'none',stroke:col,'stroke-width':fed?'2.6':'1.6',
+      'stroke-opacity':fed?'0.55':'0.32',...(e.dash?{'stroke-dasharray':'5 4'}:{}),
+      'data-f':e.f,'data-t':e.t,class:'ep'+(fed?' fed':'')}));
+    let apts;
+    if(adir==='d')apts=`${ax-4},${ay-7} ${ax+4},${ay-7} ${ax},${ay}`;
+    else if(adir==='u')apts=`${ax-4},${ay+7} ${ax+4},${ay+7} ${ax},${ay}`;
+    else if(adir==='r')apts=`${ax-7},${ay-4} ${ax-7},${ay+4} ${ax},${ay}`;
+    else apts=`${ax+7},${ay-4} ${ax+7},${ay+4} ${ax},${ay}`;
+    svg.appendChild(se('polygon',{points:apts,fill:col,opacity:fed?'0.55':'0.32','data-f':e.f,'data-t':e.t,class:'ea'}));
+    if(e.lbl){
+      const mx=(a.cx+b.cx)/2, my=(a.cy+b.cy)/2;
+      const tx=se('text',{x:mx,y:my-3,'text-anchor':'middle','font-size':'7',fill:col,opacity:'0',
+        'font-family':"'Courier New',monospace",'data-f':e.f,'data-t':e.t,class:'el'});
+      tx.textContent=e.lbl; svg.appendChild(tx);
+    }
+  });
+}
+
+function buildNodes(c){
+  NODES.forEach(n=>{
+    const v=LINE[n.line], p=pos(n.id);
+    const nw=n.mini?122:NW, nh=n.mini?56:NH;
+    const d=document.createElement('div');d.className='node'+(n.mini?' mini':'');d.id='n-'+n.id;
+    d.style.cssText=`left:${p.cx-nw/2}px;top:${p.cy-nh/2}px;width:${nw}px;min-height:${nh}px;background:${v.bg};border-color:${v.bd}88`;
+    d.innerHTML=`<div class="nh"><div class="nd" style="background:${v.dot}"></div>`+
+      `<div class="nn" style="color:${v.dot}">${n.name}</div>`+
+      `<div class="nb" style="color:${v.tx};border-color:${v.bd}99;background:${v.bd}22">${n.type}</div></div>`+
+      `<div class="ns" style="color:${v.tx}">${n.sub.replace(/\n/g,'<br>')}</div>`;
+    d.addEventListener('click',()=>onClick(n.id));
+    c.appendChild(d);
+  });
+}
+
+function buildEvents(c){
+  EVENTS.forEach(ev=>{
+    const d=document.createElement('div');d.id='n-'+ev.id;
+    if(ev.cn){
+      const v=LINE.cn;
+      d.className='event cnev';
+      d.style.cssText=`left:${ev.x-78}px;top:${ev.y-12}px;min-width:156px;padding:4px 9px;background:${v.bg}f0;border:1px dashed ${v.bd};opacity:.85`;
+      d.innerHTML=`<div class="ev-n" style="color:${v.dot};font-size:8px">▪ ${ev.name}</div><div class="ev-s" style="color:${v.tx};font-size:6.5px">${ev.sub}</div>`;
+    }else{
+      d.className='event';
+      d.style.cssText=`left:${ev.x-80}px;top:${ev.y-17}px;min-width:160px;background:${EVC.bg}f0;border-color:${EVC.bd};box-shadow:0 0 14px ${EVC.dot}22`;
+      d.innerHTML=`<div class="ev-n" style="color:${EVC.dot}">◆ ${ev.name}</div><div class="ev-s" style="color:${EVC.tx}">${ev.sub}</div>`;
+    }
+    d.addEventListener('click',()=>onClick(ev.id));
+    c.appendChild(d);
+  });
+}
+
+// ═══ Interaction ═══
+let active=null;
+function onClick(id){ if(active===id){reset();return;} active=id; highlight(id); detail(id); }
+
+function highlight(id){
+  const conn=new Set([id]);
+  EDGES.forEach(e=>{if(e.f===id)conn.add(e.t);if(e.t===id)conn.add(e.f);});
+  [...NODES.map(n=>n.id),...EVENTS.map(e=>e.id)].forEach(nid=>{
+    const el=document.getElementById('n-'+nid); if(!el)return;
+    el.style.opacity=conn.has(nid)?'1':'0.12';
+    el.style.boxShadow=nid===id?`0 0 18px ${(LINE[(NODES.find(n=>n.id===id)||{}).line]||{dot:(evById[id]&&evById[id].cn?LINE.cn.dot:EVC.dot)}).dot}66`:'';
+  });
+  document.querySelectorAll('.ep').forEach(p=>{
+    const on=p.getAttribute('data-f')===id||p.getAttribute('data-t')===id;
+    const fed=p.classList.contains('fed');
+    p.setAttribute('stroke-opacity',on?'0.95':'0.03');
+    p.setAttribute('stroke-width',on?(fed?'3':'2.4'):(fed?'2.6':'1.6'));
+  });
+  document.querySelectorAll('.ea').forEach(a=>a.setAttribute('opacity',(a.getAttribute('data-f')===id||a.getAttribute('data-t')===id)?'0.95':'0.03'));
+  document.querySelectorAll('.el').forEach(t=>t.setAttribute('opacity',(t.getAttribute('data-f')===id||t.getAttribute('data-t')===id)?'0.95':'0'));
+}
+function reset(){
+  active=null;
+  NODES.forEach(n=>{const el=document.getElementById('n-'+n.id);el.style.opacity=n.mini?'0.8':'1';el.style.boxShadow='';});
+  EVENTS.forEach(ev=>{const el=document.getElementById('n-'+ev.id);el.style.opacity=ev.cn?'0.85':'1';el.style.boxShadow=ev.cn?'':`0 0 14px ${EVC.dot}22`;});
+  document.querySelectorAll('.ep').forEach(p=>{const fed=p.classList.contains('fed');p.setAttribute('stroke-opacity',fed?'0.55':'0.32');p.setAttribute('stroke-width',fed?'2.6':'1.6');});
+  document.querySelectorAll('.ea').forEach(a=>{const fed=document.querySelector(`.ep.fed[data-f="${a.getAttribute('data-f')}"][data-t="${a.getAttribute('data-t')}"]`);a.setAttribute('opacity',fed?'0.55':'0.32');});
+  document.querySelectorAll('.el').forEach(t=>t.setAttribute('opacity','0'));
+  document.getElementById('detail').classList.remove('open');
+}
+function detail(id){
+  const ev=evById[id];
+  const v=ev?(ev.cn?LINE.cn:EVC):LINE[NODES.find(n=>n.id===id).line];
+  const name=ev?ev.name:NODES.find(n=>n.id===id).name;
+  const badge=ev?(ev.cn?'중국 현대사':'시장 레짐 충격'):NODES.find(n=>n.id===id).type;
+  const p=document.getElementById('detail');
+  p.style.background=v.bg+'f2'; p.style.borderTopColor=v.dot;
+  const inc=EDGES.filter(e=>e.t===id), out=EDGES.filter(e=>e.f===id);
+  const label=x=>evById[x]?evById[x].name:(NODES.find(n=>n.id===x)||{}).name;
+  const rows=(arr,dir)=>arr.map(e=>{const o=dir==='in'?e.f:e.t;return `<div class="cr"><div class="cd" style="background:${EDGE_C[e.k]}"></div><span class="cn">${label(o)}</span>${e.lbl?`<span class="cl"> (${e.lbl})</span>`:''}</div>`;}).join('');
+  document.getElementById('dc').innerHTML=
+    `<div style="margin-bottom:5px"><span class="dt" style="color:${v.dot}">${name}</span>`+
+    `<span class="db" style="color:${v.tx};background:${v.bd}44">${badge}</span></div>`+
+    (DET[id]?`<p class="dd" style="color:${v.tx}">${DET[id]}</p>`:'')+
+    `<div class="dcs">${inc.length?`<div class="cb"><label>← 영향 받음 / 촉발</label>${rows(inc,'in')}</div>`:''}`+
+    `${out.length?`<div class="cb"><label>→ 영향 줌 / 계승</label>${rows(out,'out')}</div>`:''}</div>`;
+  p.classList.add('open');
+}
+document.getElementById('dcl').addEventListener('click',reset);
+</script>
+</body>
+</html>
